@@ -34,6 +34,19 @@
                 <div>
                     <h3>{props.name}</h3>
                     <p>${props.price}</p>
+                    <button onClick={props.onAdd}>أضف للسلة</button>
+                </div>
+            );
+        }
+        function App(){
+            let [cartCount,setCartCount] = React.useState(0);
+            function addToCart(){
+                setCartCount(cartCount + 1);
+            }
+            return (
+                <div>
+                    <p>السلة: {cartCount} منتج</p>
+                    {products.map(p  => <ProductCard key={p.id} name={p.name} price={p.price} onAdd={addToCart} />)}
                 </div>
             );
         }
@@ -49,7 +62,7 @@
             );
         }
         let root = ReactDOM.createRoot(document.getElementById("root"));
-        root.render(<Counter />);
+        root.render(<App />);
     </script>
 </body>
 </html>
