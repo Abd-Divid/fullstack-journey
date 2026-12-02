@@ -48,18 +48,28 @@
                     setCart([...cart,{id: id, qty: 1 }]);
                 }
             }
+            let totalPrice = 0 ;
+            cart.forEach(x => {
+                let product = products.find(p => p.id === x.id);
+                totalPrice = totalPrice + product.price * x.qty ;
+            });
+
             let totalQty = 0 ;
             cart.forEach(x => totalQty = totalQty + x.qty );
             return (
                 <div>
                     <p>السلة: {totalQty} منتج</p>
+                    <p>المجموع : ${totalPrice}</p>
                     {cart.map(x => {
                         let product = products.find(p => p.id === x.id );
-                        return <p key={x.id}>{product.name} x {x.qty} </p>;
+                        return <p key={x.id}>{product.name} x {x.qty} <button onClick={() => removeFromCart(x.id)}>❌</button></p>;
                     })}
                     {products.map(p  => <ProductCard key={p.id}  id={p.id} name={p.name} price={p.price} onAdd={addToCart} />)}
                 </div>
             );
+            function removeFromCart(id){
+                setCart(cart.filter(x => x.id !== id));
+            }
         }
 
         function Counter(){
