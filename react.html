@@ -41,39 +41,49 @@
         }
         
         function Blog(){
+            let [search, setSearch] = React.useState("");
             let [loading, setLoading] = React.useState(true);
             let [error, setError] = React.useState(false);
             let [posts, setPosts] = React.useState([]);
             React.useEffect(() => {
                 async function loadPosts() {
                     try{
-                    let r = await fetch("https://jsonplaceholder.typicode.com/posts?_limit=9");
-                    let data = await r.json();
-                    setPosts(data);
-                    setLoading(false);
-                  } catch{
+                        let r = await fetch("https://jsonplaceholder.typicode.com/posts?_limit=9");
+                        let data = await r.json();
+                        setPosts(data);
+                        setLoading(false);
+                    } catch{
                         setError(true);
                         setLoading(false);
-                  }
+                    }
                 }
                 loadPosts();
             },[]);
-
-             if (loading){
+            
+            if (loading){
                 return <p> عم يحمل ....</p>;
-                      }
-             if (error){
-                 return <p>صار خطأ! تأكد من اتصالك بالانترنت</p>;
-                      }
+            }
+            if (error){
+                return <p>صار خطأ! تأكد من اتصالك بالانترنت</p>;
+            }
 
+            let filtered = posts.filter(p => p.title.toLowerCase().includes(search.toLowerCase()));
+            
             return (
-                <div className="grid">
-                    {posts.map(p => (
+                <div>
+                  <input type="text" placeholder="ابحث في المقالات ...." value={search} onChange={(e) => setSearch(e.target.value)}/>
+                  <div className="grid">
+                    {filtered.length === 0 ? (
+                        <p>لا توجد نتائج مطابقة </p>
+                    ) : (
+                    filtered.map(p => (
                         <article key={p.id}>
-                         <h3>{p.title}</h3>
-                         <p>{p.body}</p> 
+                          <h3>{p.title}</h3>
+                          <p>{p.body}</p> 
                          </article>                     
-                    ))}
+                     ))
+                    )}
+                  </div>
                 </div>
             );
         }
