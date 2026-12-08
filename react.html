@@ -45,6 +45,8 @@
             let [loading, setLoading] = React.useState(true);
             let [error, setError] = React.useState(false);
             let [posts, setPosts] = React.useState([]);
+            let [favs, setFavs] = React.useState(JSON.parse(localStorage.getItem("favPosts")) || []);
+
             React.useEffect(() => {
                 async function loadPosts() {
                     try{
@@ -59,6 +61,12 @@
                 }
                 loadPosts();
             },[]);
+
+                
+            React.useEffect(() => {
+            localStorage.setItem("favPosts" , JSON.stringify(favs));
+            }, [favs]);
+
             
             if (loading){
                 return <p> عم يحمل ....</p>;
@@ -66,6 +74,17 @@
             if (error){
                 return <p>صار خطأ! تأكد من اتصالك بالانترنت</p>;
             }
+
+            function toggleFavorite(id) {
+            if (favs.includes(id)){
+                setFavs(favs.filter(x => x !== id));
+            }else {
+                setFavs([...favs, id]);
+            }
+              }
+
+          
+
 
             let filtered = posts.filter(p => p.title.toLowerCase().includes(search.toLowerCase()));
             
@@ -80,12 +99,16 @@
                         <article key={p.id}>
                           <h3>{p.title}</h3>
                           <p>{p.body}</p> 
+                          <button onClick = {() => toggleFavorite(p.id)}>
+                            {favs.includes(p.id) ? "🌟" : "⭐"}
+                            </button>
                          </article>                     
                      ))
                     )}
                   </div>
                 </div>
             );
+        
         }
 
 
