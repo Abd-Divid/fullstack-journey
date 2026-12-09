@@ -45,7 +45,9 @@
             let [loading, setLoading] = React.useState(true);
             let [error, setError] = React.useState(false);
             let [posts, setPosts] = React.useState([]);
-            let [favs, setFavs] = React.useState(JSON.parse(localStorage.getItem("favPosts")) || []);
+            let [favs, setFavs] = React.useState(JSON.parse(localStorage.getItem("favsPosts")) || []);
+            let [dark, setDark] = React.useState(localStorage.getItem("theme") === "dark");
+
 
             React.useEffect(() => {
                 async function loadPosts() {
@@ -62,10 +64,20 @@
                 loadPosts();
             },[]);
 
-                
+           
             React.useEffect(() => {
-            localStorage.setItem("favPosts" , JSON.stringify(favs));
+                localStorage.setItem("favsPosts" ,JSON.stringify(favs));
             }, [favs]);
+
+            React.useEffect(() => {
+                if(dark) {
+                    document.body.classList.add("dark");
+                    localStorage.setItem("theme", "dark");
+                } else {
+                    document.body.classList.remove("dark");
+                    localStorage.setItem("theme", "light");
+                }
+            }, [dark]);
 
             
             if (loading){
@@ -75,13 +87,14 @@
                 return <p>صار خطأ! تأكد من اتصالك بالانترنت</p>;
             }
 
+
             function toggleFavorite(id) {
-            if (favs.includes(id)){
-                setFavs(favs.filter(x => x !== id));
-            }else {
-                setFavs([...favs, id]);
+                if (favs.includes(id)){
+                    setFavs(favs.filter(x => x !== id));
+                }else{
+                    setFavs([...favs, id]);
+                }
             }
-              }
 
           
 
@@ -90,8 +103,9 @@
             
             return (
                 <div>
-                  <input type="text" placeholder="ابحث في المقالات ...." value={search} onChange={(e) => setSearch(e.target.value)}/>
-                  <div className="grid">
+                    <button onClick={() => setDark(!dark)}>{dark ? " ☀️ " : " 🌙 "}</button>
+                    <input type="text" placeholder="ابحث في المقالات ...." value={search} onChange={(e) => setSearch(e.target.value)}/>
+                   <div className="grid">
                     {filtered.length === 0 ? (
                         <p>لا توجد نتائج مطابقة </p>
                     ) : (
