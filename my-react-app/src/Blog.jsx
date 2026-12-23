@@ -5,6 +5,15 @@ function Blog() {
     let [loading, setLoading] = useState(true);
     let [error, setError] = useState(false);
     let [search, setSearch] = useState("");
+    let [favorite, setFavorite] = useState(() => {
+        let saved = localStorage.getItem("favorite");
+        return saved ? JSON.parse(saved) : [];
+    });
+
+    useEffect(() => {
+        localStorage.setItem("favorite", JSON.stringify(favorite));
+    },[favorite]);
+
     
     useEffect(() => {
         async function loadPost() {
@@ -27,7 +36,14 @@ function Blog() {
     if(error) {
         return <p>It was a mistake! Make sure you are connected to the internet </p>
     }
-    
+
+    function toggleFavorite(id) {
+        if ( favorite.includes(id)) {
+            setFavorite(favorite.filter(f => f !== id));
+    } else {
+        setFavorite([...favorite, id]);
+      }
+    }
     let filtered = posts.filter(p => p.title.toLowerCase().includes(search.toLowerCase()));
     
     return (
@@ -39,9 +55,12 @@ function Blog() {
                     <p>No matching results 🔍</p>
                 ) : ( 
                     filtered.map(p => (
-                        <article kiy={p.id}>
+                        <article key={p.id}>
                             <h3>{p.title}</h3>
                             <p>{p.body}</p>
+                            <button onClick={() => toggleFavorite(p.id)}>
+                                {favorite.includes(p.id) ? "🌟" : "⭐"}
+                            </button>
                         </article>
                 ))
              )}
