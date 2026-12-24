@@ -9,12 +9,17 @@ function Blog() {
         let saved = localStorage.getItem("favorite");
         return saved ? JSON.parse(saved) : [];
     });
+    let [dark, setDark] = useState(() => localStorage.getItem("theme") === "dark");
 
     useEffect(() => {
         localStorage.setItem("favorite", JSON.stringify(favorite));
-    },[favorite]);
+    },[favorite]); 
 
-    
+    useEffect(() => {
+        document.body.classList.toggle("dark", dark);
+        localStorage.setItem("theme", dark ? "dark" : "light");
+    }, [dark]);
+
     useEffect(() => {
         async function loadPost() {
             try {
@@ -49,6 +54,9 @@ function Blog() {
     return (
         <div dir="ltr">
             <h1>Abd's Blog</h1>
+            <button style={{ display: "block", marginBottom: "10px" }} onClick={() => setDark(!dark)}>
+                 {dark ? "☀️ Light" : "🌙 Dark"}
+            </button>
             <input type="text" placeholder="Search posts..." value={search} onChange={(e) => setSearch(e.target.value)} />
             <div className="grid">
                 {filtered.length === 0 ? (
