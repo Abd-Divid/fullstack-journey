@@ -18,6 +18,7 @@ function Blog() {
     useEffect(() => {
         document.body.classList.toggle("dark", dark);
         localStorage.setItem("theme", dark ? "dark" : "light");
+        return () => document.body.classList.remove("dark");
     }, [dark]);
 
     useEffect(() => {
