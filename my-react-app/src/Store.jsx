@@ -1,16 +1,8 @@
 import { useState, useEffect }  from "react";
 
-let products = [
-  { id: 1, name: "Laptop", price: 1200},
-  { id: 2, name: "Mouse", price: 25 },
-  { id: 3, name: "Keyboard", price: 45 },
-  { id: 4, name: "Headphones", price: 80 },
-  { id: 5, name: "Monitor", price: 300 },
-  { id: 6, name: "Webcam", price: 60 },
-  { id: 7, name: "stand", price: 10 },
-];
 
 function ProductCard(props){
+  
   return(
     <article>
       <h3>{props.name}</h3>
@@ -22,11 +14,30 @@ function ProductCard(props){
 
 function Store() {
   let [cart, setCart] = useState(JSON.parse(localStorage.getItem("cart")) || []);
+  let [products, setProducts] = useState([]);
+  let [loading, setLoading] = useState(true);
+  let [error, setError] = useState(false);
 
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
   
+  useEffect(() => {
+    async function loadProducts() {
+      try {
+        let res = await fetch("http://localhost:3000/api/products");
+        let data = await res.json();
+        setProducts(data);
+      } catch {
+        setError(true);
+      }
+      setLoading(false);
+    }
+    loadProducts();
+  }, []);
+  
+  if (loading) return <p>Loading...</p>
+  if (error) return <p>Could not load products. Is the server runnung?</p>
   
   function removeFromCart(id) {
     setCart(cart.filter(x => x.id !== id ));
@@ -36,8 +47,8 @@ function Store() {
     let product = products.find(p => p.id === x.id);
     totalPrice = totalPrice + product.price * x.qty; 
   });
-
-
+  
+  
   function addToCart(id) {
     let item = cart.find(x => x.id === id );
     if (item) {
@@ -48,8 +59,9 @@ function Store() {
   }
   let totalQty = 0 ;
   cart.forEach( x => totalQty = totalQty + x.qty );
-
-
+  
+  
+  
   return (
     <div>
       <h1>Abd Store </h1>
