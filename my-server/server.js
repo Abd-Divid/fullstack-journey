@@ -4,20 +4,27 @@ const app = express();
 const cors = require("cors");
 app.use(cors());
 
-app.get("/", (req, res) => {
-    res.send("Home page");
-});
+let products = [
+    { id: 1, name: "Laptop", price: 1200 },
+    { id: 2, name: "Mouse", price: 25 },
+    { id: 3, name: "Keyboard", price: 45 }
+];
 
-app.get("/about",(req,res) => {
-    res.send("About Abd");
-});
+app.use(express.json());
+
 
 app.get("/api/products",(req, res) => {
-    res.json([
-        { id: 1, name: "Laptop", price: 1200 },
-        { id: 2, name: "Mouse", price: 25 },
-        { id: 3, name: "Keyboard", price: 45 }
-    ]);
+    res.json(products);
+});
+
+app.post("/api/products", (req, res) => {
+    let newProduct = {
+        id: products.length + 1,
+        name: req.body.name,
+        price: req.body.price
+    };
+    products.push(newProduct);
+    res.json(newProduct);
 });
 
 app.listen(3000, () => {
