@@ -1,6 +1,7 @@
 import { useState, useEffect }  from "react";
 
 
+
 function ProductCard(props){
   
   return(
@@ -17,7 +18,23 @@ function Store() {
   let [products, setProducts] = useState([]);
   let [loading, setLoading] = useState(true);
   let [error, setError] = useState(false);
-
+  
+  let [newName, setNewName] = useState("");
+  let [newPrice, setNewPrice] = useState("");
+  
+  async function addProduct() {
+    let res = await fetch("http://localhost:3000/api/products", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newName, price: Number(newPrice)})
+      });
+      let created = await res.json();
+      setProducts([...products, created]);
+      setNewName("");
+      setNewPrice("");
+    }
+    
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
@@ -72,6 +89,10 @@ function Store() {
         return <p key={x.id}> {product.name} x {x.qty} <button onClick={() => removeFromCart(x.id)}>❌</button></p>;
       })}
       <p>Total: ${totalPrice}</p>
+
+      <input type="text" placeholder="Product name" value={newName} onChange={e => setNewName(e.target.value)} />
+      <input type="number" placeholder="Price" value={newPrice} onChange={e => setNewPrice(e.target.value)} />
+      <button onClick={addProduct}>Add Product</button>
 
       <div className="grid">
         {products.map(p => (
